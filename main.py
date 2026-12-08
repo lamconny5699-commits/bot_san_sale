@@ -44,26 +44,24 @@ def create_at_link(original_url):
     return original_url
 
 def get_vouchers(keyword="", merchant=""):
-    api_url = "https://accesstrade.vn"
+    api_url = "https://accesstrade.vn"/v1/offers_informations/coupon và nâng limit lên 20 mã):
     headers = {"Authorization": f"Token {AT_ACCESS_KEY}"}
-    params = {"limit": 6}
+    params = {"limit": 20}
     if keyword:
         params["keyword"] = keyword
     if merchant:
         params["merchant"] = merchant
     try:
-        res = requests.get(api_url, headers=headers, params=params).json()
+        res = requests.get(api_url, headers=headers, params=params, timeout=6).json()
         return res.get("data", [])
     except:
         return []
-
 def main_menu_keyboard():
     markup = InlineKeyboardMarkup()
     markup.row(InlineKeyboardButton("📖 Hướng dẫn sử dụng", callback_data="huong_dan"))
     markup.row(InlineKeyboardButton("🎁 Mã 100k - 200k TK Mới (Chỉ Shopee)", callback_data="ma_shopee_moi"))
     markup.row(InlineKeyboardButton("🔥 Săn Deal giảm sâu hôm nay", callback_data="san_deal_san"))
     return markup
-
 @bot.message_handler(commands=['start'])
 def send_welcome(message):
     welcome_text = (
@@ -97,34 +95,43 @@ def cmd_new_user_shopee(message):
 
 def send_shopee_new_user(chat_id):
     msg = bot.send_message(chat_id, "⏳ *Đang lấy link nhận gói quà 100k - 200k dành riêng cho Tài khoản mới Shopee...*", parse_mode="Markdown")
-    vouchers = get_vouchers(keyword="bạn mới", merchant="shopee") or get_vouchers(keyword="đơn đầu", merchant="shopee")
+    def send_shopee_new_user(chat_id):
+    msg = bot.send_message(chat_id, "⏳ *Đang đồng bộ kho mã Shopee 100k - 200k mới nhất...*", parse_mode="Markdown")
+    all_shopee = get_vouchers(merchant="shopee")
+
+    filtered = [
+        v for v in all_shopee
+        if any(k in (v.get("name", "") + str(v.get("content", ""))).lower() for k in ["mới", "đầu", "100k", "200k", "150k", "giảm"])
+    ]
+    display_list = filtered if filtered else all_shopee
 
     new_user_url = create_at_link("https://shopee.vn")
     voucher_hub_url = create_at_link("https://shopee.vn")
 
     reply = (
-        "🎁 **GÓI QUÀ 100K - 200K CHO TÀI KHOẢN MỚI SHOPEE**\n"
-        "⚠️ *Điều kiện: Chỉ áp dụng cho tài khoản Shopee mới tạo hoặc chưa từng phát sinh đơn hàng đầu tiên.*\n\n"
-        "📌 **Cách nhận mã chuẩn 100%:**\n"
-        "1️⃣ Bấm nút **Nhận Gói Quà Bạn Mới 200K** bên dưới để mở thẳng trang ưu đãi trên App Shopee.\n"
-        "2️⃣ Bấm **Lưu** tất cả voucher tân thủ hiện trên màn hình.\n"
-        "3️⃣ Chọn sản phẩm và áp mã tại bước thanh toán.\n\n"
+        "🎁 **KHO MÃ SHOPEE 100K - 200K & MÃ TÂN THỦ MỚI NHẤT**\n"
+        "⚠️ *Lưu ý: Mã tân thủ chỉ áp dụng cho tài khoản Shopee mới chưa phát sinh đơn hàng.*\n\n"
     )
     markup = InlineKeyboardMarkup()
 
-    if vouchers:
-        reply += "🎟 **Mã nhập tay bổ sung hôm nay:**\n"
-        for v in vouchers[:3]:
-            code = v.get("coupon_code", "Lưu trực tiếp trên banner")
-            reply += f"• {v.get('name')}: `{code}`\n"
-        reply += "\n"
+    if display_list:
+        for v in display_list[:6]:
+            title = v.get("name", "Voucher Shopee")
+            code = v.get("coupon_code") or "Lưu trực tiếp trên banner"
+            aff_link = v.get("aff_link") or voucher_hub_url
+            reply += f"🔥 **{title}**\n👉 Mã: `{code}` *(Chạm để copy)*\n\n"
+            markup.add(InlineKeyboardButton(f"🛒 Lấy mã: {title[:24]}...", url=aff_link))
+    else:
+        reply += (
+            "⏳ *Tài khoản Accesstrade của bạn đang chờ Shopee duyệt API nên chưa trả mã tự động về đây.*\n"
+            "💡 *Trong lúc chờ duyệt, bạn bấm trực tiếp 2 nút bên dưới để mở trang nhận gói quà 200k và kho voucher tổng trên app Shopee nhé!*\n\n"
+        )
 
-    markup.add(InlineKeyboardButton("🎁 NHẬN GÓI QUÀ BẠN MỚI 200K", url=new_user_url))
+    markup.add(InlineKeyboardButton("🎁 MỞ TRANG NHẬN QUÀ BẠN MỚI 200K", url=new_user_url))
     markup.add(InlineKeyboardButton("🎟 KHO MÃ GIẢM GIÁ SHOPEE HÔM NAY", url=voucher_hub_url))
 
     bot.edit_message_text(reply, chat_id, msg.message_id, parse_mode="Markdown", reply_markup=markup)
-@bot.message_handler(commands=['hotdeal'])
-def cmd_hot_deal(message):
+
     send_platform_selector(message.chat.id)
 
 def send_platform_selector(chat_id):
