@@ -96,32 +96,33 @@ def cmd_new_user_shopee(message):
     send_shopee_new_user(message.chat.id)
 
 def send_shopee_new_user(chat_id):
-    msg = bot.send_message(chat_id, "⏳ *Đang quét kho mã 100k - 200k dành riêng cho Tài khoản mới Shopee...*", parse_mode="Markdown")
-    vouchers = get_vouchers(keyword="mới", merchant="shopee")
-    if not vouchers:
-        vouchers = get_vouchers(keyword="đơn đầu", merchant="shopee")
+    msg = bot.send_message(chat_id, "⏳ *Đang lấy link nhận gói quà 100k - 200k dành riêng cho Tài khoản mới Shopee...*", parse_mode="Markdown")
+    vouchers = get_vouchers(keyword="bạn mới", merchant="shopee") or get_vouchers(keyword="đơn đầu", merchant="shopee")
+
+    new_user_url = create_at_link("https://shopee.vn")
+    voucher_hub_url = create_at_link("https://shopee.vn")
 
     reply = (
-        "🎁 **MÃ KHUYẾN MÃI 100K - 200K (CHỈ DÀNH CHO TÀI KHOẢN MỚI SHOPEE)**\n"
-        "⚠️ *Lưu ý: Mã chỉ áp dụng cho tài khoản Shopee mới tạo hoặc chưa từng phát sinh đơn hàng đầu tiên.*\n\n"
+        "🎁 **GÓI QUÀ 100K - 200K CHO TÀI KHOẢN MỚI SHOPEE**\n"
+        "⚠️ *Điều kiện: Chỉ áp dụng cho tài khoản Shopee mới tạo hoặc chưa từng phát sinh đơn hàng đầu tiên.*\n\n"
+        "📌 **Cách nhận mã chuẩn 100%:**\n"
+        "1️⃣ Bấm nút **Nhận Gói Quà Bạn Mới 200K** bên dưới để mở thẳng trang ưu đãi trên App Shopee.\n"
+        "2️⃣ Bấm **Lưu** tất cả voucher tân thủ hiện trên màn hình.\n"
+        "3️⃣ Chọn sản phẩm và áp mã tại bước thanh toán.\n\n"
     )
     markup = InlineKeyboardMarkup()
 
     if vouchers:
-        for v in vouchers[:5]:
-            title = v.get("name", "Voucher Khách Hàng Mới Shopee")
+        reply += "🎟 **Mã nhập tay bổ sung hôm nay:**\n"
+        for v in vouchers[:3]:
             code = v.get("coupon_code", "Lưu trực tiếp trên banner")
-            aff_link = v.get("aff_link", "")
-            reply += f"🔸 **{title}**\n👉 Mã: `{code}` *(Chạm để copy)*\n\n"
-            if aff_link:
-                markup.add(InlineKeyboardButton(f"🛒 Nhận mã: {title[:25]}...", url=aff_link))
-    else:
-        reply += "💡 *Hiện hệ thống đang cập nhật mã nhập tay mới. Bạn hãy bấm nút bên dưới để truy cập trang nhận gói quà 200k trực tiếp trên ứng dụng Shopee nhé!*\n"
-        shopee_aff = create_at_link("https://shopee.vn")
-        markup.add(InlineKeyboardButton("🚀 MỞ SHOPEE NHẬN GÓI QUÀ 200K", url=shopee_aff))
+            reply += f"• {v.get('name')}: `{code}`\n"
+        reply += "\n"
+
+    markup.add(InlineKeyboardButton("🎁 NHẬN GÓI QUÀ BẠN MỚI 200K", url=new_user_url))
+    markup.add(InlineKeyboardButton("🎟 KHO MÃ GIẢM GIÁ SHOPEE HÔM NAY", url=voucher_hub_url))
 
     bot.edit_message_text(reply, chat_id, msg.message_id, parse_mode="Markdown", reply_markup=markup)
-
 @bot.message_handler(commands=['hotdeal'])
 def cmd_hot_deal(message):
     send_platform_selector(message.chat.id)
