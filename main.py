@@ -215,25 +215,14 @@ def handle_text(message):
             if vouchers:
                 reply = f"🎁 KẾT QUẢ CHO '{text.upper()}':\n\n"
                 markup = InlineKeyboardMarkup()
-                for v in vouchers[:4]:
-
-title = str(v.get("name", "Voucher Shopee"))
+                        if display_list:
+            for v in display_list[:6]:
+                title = str(v.get("name", "Voucher Shopee"))
                 code = str(v.get("coupon_code") or "Lưu trực tiếp trên banner")
                 raw_link = str(v.get("aff_link") or "")
                 valid_link = raw_link if raw_link.startswith("http") else voucher_hub_url
                 reply += f"🔥 {title}\n👉 Mã: {code}\n\n"
                 markup.add(InlineKeyboardButton(f"🛒 Lấy mã: {title[:22]}...", url=valid_link))
-        else:
-            reply += (
-                "💡 Hiện Shopee đang cập nhật đợt mã nhập tay mới. Bạn hãy bấm trực tiếp 2 nút bên dưới để mở thẳng trang nhận gói quà 200k và kho voucher tổng trên app Shopee nhé!\n\n"
-            )
-
-        markup.add(InlineKeyboardButton("🎁 MỞ TRANG NHẬN QUÀ BẠN MỚI 200K", url=new_user_url))
-        markup.add(InlineKeyboardButton("🎟 KHO MÃ GIẢM GIÁ SHOPEE HÔM NAY", url=voucher_hub_url))
-
-        bot.edit_message_text(reply, chat_id, msg.message_id, reply_markup=markup)
-    except Exception as e:
-        bot.edit_message_text(f"⚠️ Hệ thống đang tải lại dữ liệu ({e}). Bạn bấm nút bên dưới để vào thẳng trang ưu đãi Shopee nhé!", chat_id, msg.message_id, reply_markup=main_menu())
 
 @bot.message_handler(commands=['hotdeal'])
 def cmd_hotdeal(message):
