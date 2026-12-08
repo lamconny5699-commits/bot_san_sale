@@ -96,7 +96,7 @@ def cmd_new_user_shopee(message):
 def send_shopee_new_user(chat_id):
     msg = bot.send_message(chat_id, "⏳ *Đang lấy link nhận gói quà 100k - 200k dành riêng cho Tài khoản mới Shopee...*", parse_mode="Markdown")
 def send_shopee_new_user(chat_id):
-    msg = bot.send_message(chat_id, "⏳ *Đang đồng bộ kho mã Shopee 100k - 200k mới nhất...*", parse_mode="Markdown")
+    msg = bot.send_message(chat_id, "⏳ Đang đồng bộ kho mã Shopee 100k - 200k mới nhất...")
     all_shopee = get_vouchers(merchant="shopee")
 
     filtered = [
@@ -109,8 +109,8 @@ def send_shopee_new_user(chat_id):
     voucher_hub_url = create_at_link("https://shopee.vn")
 
     reply = (
-        "🎁 **KHO MÃ SHOPEE 100K - 200K & MÃ TÂN THỦ MỚI NHẤT**\n"
-        "⚠️ *Lưu ý: Mã tân thủ chỉ áp dụng cho tài khoản Shopee mới chưa phát sinh đơn hàng.*\n\n"
+        "🎁 KHO MÃ SHOPEE 100K - 200K & MÃ TÂN THỦ MỚI NHẤT\n"
+        "⚠️ Lưu ý: Mã tân thủ chỉ áp dụng cho tài khoản Shopee mới chưa phát sinh đơn hàng.\n\n"
     )
     markup = InlineKeyboardMarkup()
 
@@ -119,15 +119,19 @@ def send_shopee_new_user(chat_id):
             title = v.get("name", "Voucher Shopee")
             code = v.get("coupon_code") or "Lưu trực tiếp trên banner"
             aff_link = v.get("aff_link") or voucher_hub_url
-            reply += f"🔥 **{title}**\n👉 Mã: `{code}` *(Chạm để copy)*\n\n"
+            reply += f"🔥 {title}\n👉 Mã: {code}\n\n"
             markup.add(InlineKeyboardButton(f"🛒 Lấy mã: {title[:24]}...", url=aff_link))
     else:
         reply += (
-            "⏳ *Tài khoản Accesstrade của bạn đang chờ Shopee duyệt API nên chưa trả mã tự động về đây.*\n"
-            "💡 *Trong lúc chờ duyệt, bạn bấm trực tiếp 2 nút bên dưới để mở trang nhận gói quà 200k và kho voucher tổng trên app Shopee nhé!*\n\n"
+            "⏳ Tài khoản Accesstrade của bạn đang chờ Shopee duyệt API nên chưa trả mã tự động về đây.\n"
+            "💡 Trong lúc chờ duyệt, bạn bấm trực tiếp 2 nút bên dưới để mở trang nhận gói quà 200k và kho voucher tổng trên app Shopee nhé!\n\n"
         )
 
     markup.add(InlineKeyboardButton("🎁 MỞ TRANG NHẬN QUÀ BẠN MỚI 200K", url=new_user_url))
+    markup.add(InlineKeyboardButton("🎟 KHO MÃ GIẢM GIÁ SHOPEE HÔM NAY", url=voucher_hub_url))
+
+    bot.edit_message_text(reply, chat_id, msg.message_id, reply_markup=markup)
+
     markup.add(InlineKeyboardButton("🎟 KHO MÃ GIẢM GIÁ SHOPEE HÔM NAY", url=voucher_hub_url))
 
     bot.edit_message_text(reply, chat_id, msg.message_id, parse_mode="Markdown", reply_markup=markup)
