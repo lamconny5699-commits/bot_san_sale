@@ -44,7 +44,7 @@ def create_at_link(original_url):
     return original_url
 
 def get_vouchers(keyword="", merchant=""):
-    api_url = "https://accesstrade.vn"/v1/offers_informations/coupon và nâng limit lên 20 mã):
+    api_url = "https://accesstrade.vn"/v1/offers_informations/coupon
     headers = {"Authorization": f"Token {AT_ACCESS_KEY}"}
     params = {"limit": 20}
     if keyword:
