@@ -215,7 +215,7 @@ def handle_text(message):
             if vouchers:
                 reply = f"🎁 KẾT QUẢ CHO '{text.upper()}':\n\n"
                 markup = InlineKeyboardMarkup()
-                        if display_list:
+        if display_list:
             for v in display_list[:6]:
                 title = str(v.get("name", "Voucher Shopee"))
                 code = str(v.get("coupon_code") or "Lưu trực tiếp trên banner")
