@@ -222,7 +222,7 @@ def handle_text(message):
                 "💡 Mẹo nhỏ: Bạn hãy mở app Shopee/TikTok/Lazada, copy link sản phẩm cụ thể dán vào đây để tôi quét chính xác voucher áp dụng cho sản phẩm đó nhé!"
             )
             bot.edit_message_text(reply, message.chat.id, msg.message_id, parse_mode="Markdown", reply_markup=main_menu_keyboard())
-   def start_bot():
+def start_bot():
     bot.remove_webhook()
     time.sleep(2)
     while True:
