@@ -5,7 +5,7 @@ import os
 from flask import Flask
 from threading import Thread
 
-TELEGRAM_TOKEN = "9177980818:AAEiIqwPkH8pxjPmUaH9xcZVsLWVRkJl9QM"
+TELEGRAM_TOKEN = "9177980818:AAE_LiHRm7zHv-yQs6-Uowl3asRgA-u-_VE"
 AT_ACCESS_KEY = "QR4kZ-M_iOhZA3-0aT21Nhgh0LEt22uJ"
 
 bot = telebot.TeleBot(TELEGRAM_TOKEN)
@@ -222,6 +222,17 @@ def handle_text(message):
                 "💡 Mẹo nhỏ: Bạn hãy mở app Shopee/TikTok/Lazada, copy link sản phẩm cụ thể dán vào đây để tôi quét chính xác voucher áp dụng cho sản phẩm đó nhé!"
             )
             bot.edit_message_text(reply, message.chat.id, msg.message_id, parse_mode="Markdown", reply_markup=main_menu_keyboard())
-    if __name__ == "__main__":
-        Thread(target=bot.infinity_polling).start()
-        run_web()
+   def start_bot():
+    bot.remove_webhook()
+    time.sleep(2)
+    while True:
+        try:
+            bot.polling(none_stop=True, interval=1, timeout=20)
+        except Exception as e:
+            print("Loi ket noi:", e)
+            time.sleep(5)
+
+if __name__ == "__main__":
+    Thread(target=start_bot, daemon=True).start()
+    run_web()
+
