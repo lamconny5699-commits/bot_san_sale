@@ -208,20 +208,20 @@ def handle_text(message):
         msg = bot.send_message(message.chat.id, f"🔎 *Đang quét mã giảm giá cho từ khóa:* **{text}**...", parse_mode="Markdown")
         vouchers = get_vouchers(keyword=text)
         if vouchers:
-reply = f"🎁 KẾT QUẢ TÌM KIẾM CHO '{text.upper()}':\n\n"
-markup = InlineKeyboardMarkup()
-for v in vouchers[:4]:
-code = v.get("coupon_code", "Áp dụng tại giỏ hàng")
-reply += f"🔥 {v.get('name')}\n👉 Mã: {code}\n\n"
-if v.get("aff_link"):
-markup.add(InlineKeyboardButton(f"🛒 Săn Deal: {v.get('name')[:25]}...", url=v.get("aff_link")))
-bot.edit_message_text(reply, message.chat.id, msg.message_id, parse_mode="Markdown", reply_markup=markup)
-else:
-reply = (
-f"😅 Chưa tìm thấy mã khuyến mãi riêng cho từ khóa {text}.\n\n"
-"💡 Mẹo nhỏ: Bạn hãy mở app Shopee/TikTok/Lazada, copy link sản phẩm cụ thể dán vào đây để tôi quét chính xác voucher áp dụng cho sản phẩm đó nhé!"
-)
-bot.edit_message_text(reply, message.chat.id, msg.message_id, parse_mode="Markdown", reply_markup=main_menu_keyboard())
-if name == "main":
-Thread(target=run_web).start()
-bot.infinity_polling()
+            reply = f"🎁 KẾT QUẢ TÌM KIẾM CHO '{text.upper()}':\n\n"
+            markup = InlineKeyboardMarkup()
+            for v in vouchers[:4]:
+                code = v.get("coupon_code", "Áp dụng tại giỏ hàng")
+                reply += f"🔥 {v.get('name')}\n👉 Mã: {code}\n\n"
+                if v.get("aff_link"):
+                    markup.add(InlineKeyboardButton(f"🛒 Săn Deal: {v.get('name')[:25]}...", url=v.get("aff_link")))
+            bot.edit_message_text(reply, message.chat.id, msg.message_id, parse_mode="Markdown", reply_markup=markup)
+        else:
+            reply = (
+                f"😅 Chưa tìm thấy mã khuyến mãi riêng cho từ khóa {text}.\n\n"
+                "💡 Mẹo nhỏ: Bạn hãy mở app Shopee/TikTok/Lazada, copy link sản phẩm cụ thể dán vào đây để tôi quét chính xác voucher áp dụng cho sản phẩm đó nhé!"
+            )
+            bot.edit_message_text(reply, message.chat.id, msg.message_id, parse_mode="Markdown", reply_markup=main_menu_keyboard())
+    if name == "main":
+    Thread(target=run_web).start()
+    bot.infinity_polling()
