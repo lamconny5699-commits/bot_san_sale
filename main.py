@@ -95,7 +95,7 @@ def cmd_new_user_shopee(message):
 
 def send_shopee_new_user(chat_id):
     msg = bot.send_message(chat_id, "⏳ *Đang lấy link nhận gói quà 100k - 200k dành riêng cho Tài khoản mới Shopee...*", parse_mode="Markdown")
-    def send_shopee_new_user(chat_id):
+def send_shopee_new_user(chat_id):
     msg = bot.send_message(chat_id, "⏳ *Đang đồng bộ kho mã Shopee 100k - 200k mới nhất...*", parse_mode="Markdown")
     all_shopee = get_vouchers(merchant="shopee")
 
