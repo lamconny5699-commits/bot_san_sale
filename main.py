@@ -5,17 +5,15 @@ import os
 from flask import Flask
 from threading import Thread
 
-# --- THÔNG TIN CẤU HÌNH CỦA BẠN ---
 TELEGRAM_TOKEN = "9177980818:AAEiIqwPkH8pxjPmUaH9xcZVsLWVRkJl9QM"
 AT_ACCESS_KEY = "QR4kZ-M_iOhZA3-0aT21Nhgh0LEt22uJ"
-# ----------------------------------
 
 bot = telebot.TeleBot(TELEGRAM_TOKEN)
 app = Flask('')
 
 @app.route('/')
 def home():
-    return "Bot Săn Sale 24/7 đang hoạt động!"
+    return "Bot San Sale 24/7 dang hoat dong!"
 
 def run_web():
     app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 8080)))
@@ -37,7 +35,7 @@ def create_at_link(original_url):
         if res.get("data") and len(res["data"]) > 0:
             return res["data"][0].get("aff_link", original_url)
     except Exception as e:
-        print("Lỗi tạo link:", e)
+        print("Loi tao link:", e)
     return original_url
 
 def get_vouchers(keyword="", merchant=""):
@@ -142,14 +140,12 @@ def send_platform_selector(chat_id):
 @bot.callback_query_handler(func=lambda call: True)
 def handle_query(call):
     chat_id = call.message.chat.id
-    
     if call.data == "huong_dan":
         send_guide_text(chat_id)
     elif call.data == "ma_shopee_moi":
         send_shopee_new_user(chat_id)
     elif call.data == "san_deal_san":
         send_platform_selector(chat_id)
-        
     elif call.data.startswith("deal_"):
         platform_map = {
             "deal_shopee": ("Shopee", "shopee", "https://shopee.vn"),
@@ -158,13 +154,10 @@ def handle_query(call):
             "deal_tiki": ("Tiki", "tiki", "https://tiki.vn")
         }
         p_name, p_merchant, p_url = platform_map[call.data]
-        
         msg = bot.send_message(chat_id, f"⏳ *Đang quét mã giảm giá & deal sốc trên {p_name}...*", parse_mode="Markdown")
         vouchers = get_vouchers(merchant=p_merchant)
-        
         reply = f"🔥 **TỔNG HỢP DEAL GIẢM SÂU HÔM NAY TRÊN {p_name.upper()}**\n\n"
         markup = InlineKeyboardMarkup()
-        
         if vouchers:
             for v in vouchers[:5]:
                 title = v.get("name", f"Ưu đãi {p_name}")
@@ -175,23 +168,18 @@ def handle_query(call):
         else:
             reply += f"💡 *Các deal giảm sâu của {p_name} hôm nay đang được áp dụng trực tiếp trên trang chủ sự kiện.*\n"
             markup.add(InlineKeyboardButton(f"🚀 TRUY CẬP TRANG SALE {p_name.upper()}", url=create_at_link(p_url)))
-            
         markup.row(InlineKeyboardButton("🔙 Chọn sàn khác", callback_data="san_deal_san"))
         bot.edit_message_text(reply, chat_id, msg.message_id, parse_mode="Markdown", reply_markup=markup)
 
 @bot.message_handler(func=lambda message: True)
 def handle_text(message):
     text = message.text.strip()
-    
     if "http://" in text or "https://" in text:
         msg = bot.send_message(message.chat.id, "🔍 *Đang phân tích link sản phẩm và quét mã giảm giá...*", parse_mode="Markdown")
-        
         words = text.split()
         raw_url = next((w for w in words if w.startswith("http")), text)
-        
         full_url = unshorten_url(raw_url)
         aff_url = create_at_link(full_url)
-        
         merchant = ""
         platform_name = "Sàn TMĐT"
         if "shopee" in full_url:
@@ -202,9 +190,7 @@ def handle_text(message):
             merchant, platform_name = "tiktok", "TikTok Shop"
         elif "tiki" in full_url:
             merchant, platform_name = "tiki", "Tiki"
-            
         vouchers = get_vouchers(merchant=merchant)
-        
         reply = f"✅ **ĐÃ TÌM THẤY ƯU ĐÃI TRÊN {platform_name.upper()}!**\n\n"
         if vouchers:
             reply += "🎟 **Mã giảm giá có thể áp dụng cho đơn hàng này:**\n"
@@ -213,18 +199,15 @@ def handle_text(message):
                 reply += f"• {v.get('name')}: `{code}`\n"
         else:
             reply += "💡 *Sản phẩm này đang nằm trong chương trình trợ giá trực tiếp trên sàn.*\n"
-            
         reply += "\n👇 **Bấm nút bên dưới để mở ứng dụng và mua với giá ưu đãi:**"
-        
         markup = InlineKeyboardMarkup()
         markup.add(InlineKeyboardButton(f"🚀 MỞ {platform_name.upper()} & MUA NGAY", url=aff_url))
         markup.row(InlineKeyboardButton("🔥 Xem thêm Deal sàn khác", callback_data="san_deal_san"))
-        
-bot.edit_message_text(reply, message.chat.id, msg.message_id, parse_mode="Markdown", reply_markup=markup)
-else:
-msg = bot.send_message(message.chat.id, f"🔎 Đang quét mã giảm giá cho từ khóa: {text}...", parse_mode="Markdown")
-vouchers = get_vouchers(keyword=text)
-if vouchers:
+        bot.edit_message_text(reply, message.chat.id, msg.message_id, parse_mode="Markdown", reply_markup=markup)
+    else:
+        msg = bot.send_message(message.chat.id, f"🔎 *Đang quét mã giảm giá cho từ khóa:* **{text}**...", parse_mode="Markdown")
+        vouchers = get_vouchers(keyword=text)
+        if vouchers:
 reply = f"🎁 KẾT QUẢ TÌM KIẾM CHO '{text.upper()}':\n\n"
 markup = InlineKeyboardMarkup()
 for v in vouchers[:4]:
