@@ -223,5 +223,5 @@ def handle_text(message):
             )
             bot.edit_message_text(reply, message.chat.id, msg.message_id, parse_mode="Markdown", reply_markup=main_menu_keyboard())
     if __name__ == "__main__":
-        Thread(target=run_web).start()
-        bot.infinity_polling()
+        Thread(target=bot.infinity_polling).start()
+        run_web()
